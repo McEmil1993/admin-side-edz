@@ -1,0 +1,22 @@
+{
+  "name": "fish2dish-admin",
+  "private": true,
+  "workspaces": [
+    "web",
+    "server",
+    "contracts"
+  ],
+  "scripts": {
+    "dev": "node --env-file-if-exists=server/.env --import tsx server/src/unified.ts",
+    "build": "npm run build -w server && npm run build -w web",
+    "check": "npm run check -w server && npm run check -w web",
+    "test": "npm run test -w server",
+    "contracts:generate": "tsx contracts/generate-openapi.ts",
+    "db:migrate": "npm run migrate -w server",
+    "db:seed": "npm run seed -w server",
+    "start": "node --env-file-if-exists=server/.env --import tsx server/src/unified.ts"
+  },
+  "devDependencies": {
+    "concurrently": "9.2.5"
+  }
+}

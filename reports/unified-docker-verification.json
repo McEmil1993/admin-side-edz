@@ -1,0 +1,21 @@
+{
+  "origin": "http://localhost:4555",
+  "rootRedirect": "/admin",
+  "apiHealth": true,
+  "administratorLogin": true,
+  "browserCors": true,
+  "services": [
+    "admin",
+    "mysql",
+    "phpmyadmin"
+  ],
+  "applicationContainers": 1,
+  "databaseContainers": 1,
+  "phpMyAdmin": true,
+  "sharedPictures": 9,
+  "exactImageBytesMatch": true,
+  "fish": 5,
+  "recipes": 40,
+  "publishedCatalog": true,
+  "checkedAt": "2026-11-13T11:41:05.686Z"
+}

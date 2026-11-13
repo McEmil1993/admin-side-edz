@@ -1,0 +1,68 @@
+name: fish2dish-admin
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: fish2dish
+      MYSQL_USER: fish2dish
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run node tool/configure-local.mjs first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run node tool/configure-local.mjs first}
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00"]
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/mysql-init.sql:/docker-entrypoint-initdb.d/10-test-database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u fish2dish fish2dish -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  admin:
+    build:
+      context: ..
+      dockerfile: admin-side/infra/Dockerfile.admin
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_HTTP_PORT:-4555}:4555"
+    environment:
+      DATABASE_URL: mysql://fish2dish:${MYSQL_PASSWORD}@mysql:3306/fish2dish
+      TEST_DATABASE_URL: mysql://fish2dish:${MYSQL_PASSWORD}@mysql:3306/fish2dish_test
+      WEB_ORIGIN: http://localhost:${ADMIN_HTTP_PORT:-4555}
+      MOBILE_WEB_ORIGINS: ${MOBILE_WEB_ORIGINS:-http://localhost:9099,http://127.0.0.1:9099,http://localhost:9098}
+      NODE_ENV: production
+      PORT: "4555"
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@fish2dish.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set a unique administrator password}
+      MODEL_PYTHON: /opt/model-validator/bin/python
+      TF_NUM_INTRAOP_THREADS: "2"
+      TF_NUM_INTEROP_THREADS: "1"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - model-storage:/workspace/admin-side/server/storage
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4555/api/v1/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9909:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: "3306"
+      PMA_ARBITRARY: "0"
+      UPLOAD_LIMIT: 32M
+    depends_on:
+      mysql:
+        condition: service_healthy
+volumes:
+  mysql-data:
+  model-storage:

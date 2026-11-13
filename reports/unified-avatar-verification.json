@@ -1,0 +1,8 @@
+{
+  "origin": "http://localhost:4555/api/v1",
+  "registration": true,
+  "dockerPillowNormalization": true,
+  "authenticatedDownload": true,
+  "mysqlBlob": true,
+  "checkedAt": "2026-11-13T11:18:13.630Z"
+}

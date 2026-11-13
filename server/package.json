@@ -1,0 +1,33 @@
+{
+  "name": "@fish2dish/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/index.ts",
+    "start": "node --env-file-if-exists=.env --import tsx src/index.ts",
+    "build": "tsc --noEmit",
+    "check": "tsc --noEmit",
+    "migrate": "node --env-file-if-exists=.env --import tsx src/setup.ts migrate",
+    "seed": "node --env-file-if-exists=.env --import tsx src/setup.ts seed",
+    "test": "node --env-file-if-exists=.env --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fish2dish/contracts": "*",
+    "argon2": "0.44.0",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.4",
+    "helmet": "8.3.0",
+    "multer": "2.5.0",
+    "mysql2": "3.24.6",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/multer": "2.3.0",
+    "@types/node": "24.19.2",
+    "@types/supertest": "6.0.3",
+    "supertest": "7.3.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "origin": "http://localhost:3000",
+  "adminPage": true,
+  "illustration": true,
+  "apiHealth": true,
+  "administratorLogin": true,
+  "fish": 5,
+  "recipes": 2,
+  "modelId": "d523fbf4-6521-4f5e-887d-dc8e27b75837",
+  "modelVersion": "0.1.0",
+  "modelStatus": "validated",
+  "modelSha256": "d74da76facdbd5f2c4e6a549c08712b5c803930ecbd533d8ed33866810ab1a6d",
+  "pythonTfliteValidation": true,
+  "accuracyCertified": false,
+  "published": false,
+  "checkedAt": "2026-11-12T13:42:21.600Z",
+  "mysqlAndApiRestartPersistence": true,
+  "integrationTestsPassed": 9,
+  "typeScriptChecksPassed": true,
+  "mysqlVersion": "8.4.13",
+  "containers": [
+    {
+      "Name": "fish2dish-admin-api-1",
+      "Service": "api",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "fish2dish-admin-gateway-1",
+      "Service": "gateway",
+      "State": "running",
+      "Health": ""
+    },
+    {
+      "Name": "fish2dish-admin-mysql-1",
+      "Service": "mysql",
+      "State": "running",
+      "Health": "healthy"
+    },
+    {
+      "Name": "fish2dish-admin-web-1",
+      "Service": "web",
+      "State": "running",
+      "Health": "healthy"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "fish": 5,
+  "recipes": 40,
+  "perFish": {
+    "tilapia": 8,
+    "bangus": 8,
+    "hito": 8,
+    "dalag": 8,
+    "karpa": 8
+  },
+  "appMatchesAdminDraft": true,
+  "publishedCatalogVerified": true,
+  "activeReleaseId": "7317f8ce-d5c0-46f0-820e-f4454451718a",
+  "modelPublished": false
+}

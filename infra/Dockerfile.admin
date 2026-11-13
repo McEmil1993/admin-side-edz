@@ -1,0 +1,37 @@
+FROM node:24-bookworm-slim AS builder
+WORKDIR /workspace/admin-side
+COPY admin-side/package.json admin-side/package-lock.json ./
+COPY admin-side/server/package.json server/package.json
+COPY admin-side/web/package.json web/package.json
+COPY admin-side/contracts/package.json contracts/package.json
+RUN npm ci
+COPY admin-side/contracts contracts
+COPY admin-side/web web
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build -w web
+
+FROM node:24-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv libgomp1 && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv /opt/model-validator && /opt/model-validator/bin/pip install --no-cache-dir tensorflow-cpu==2.21.0 Pillow
+WORKDIR /workspace/admin-side
+COPY admin-side/package.json admin-side/package-lock.json ./
+COPY admin-side/server/package.json server/package.json
+COPY admin-side/web/package.json web/package.json
+COPY admin-side/contracts/package.json contracts/package.json
+RUN npm ci --omit=dev
+COPY admin-side/contracts contracts
+COPY admin-side/server server
+COPY --from=builder /workspace/admin-side/web/.next web/.next
+COPY admin-side/web/next.config.mjs web/next.config.mjs
+COPY admin-side/web/public web/public
+COPY app-side/assets/data/catalog.json /workspace/app-side/assets/data/catalog.json
+COPY app-side/assets/images /workspace/app-side/assets/images
+COPY app-side/assets/new-assets/fish /workspace/app-side/assets/new-assets/fish
+COPY app-side/assets/new-assets/hd /workspace/app-side/assets/new-assets/hd
+COPY model-side/validate.py /workspace/model-side/validate.py
+RUN mkdir -p server/storage && chown -R node:node server/storage web/.next
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 MODEL_PYTHON=/opt/model-validator/bin/python PORT=4555
+WORKDIR /workspace/admin-side/server
+USER node
+EXPOSE 4555
+CMD ["sh", "-c", "npm run seed && exec node --import tsx src/unified.ts"]
