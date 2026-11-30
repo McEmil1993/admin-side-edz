@@ -1,4 +1,5 @@
 "use client";
+import {FishSpeciesLookup} from './fish-species-lookup';
 import {RecipeProcedureEditor, NutritionEditor, type Procedure} from './recipe-procedure-editor';
 import { DiseaseManager } from './disease-manager';
 import { FishContentEditor, emptyGuidance, type Guidance } from './fish-content-editor';
@@ -211,8 +212,21 @@ export default function Admin() {
       setBusy(false);
     }
   }
-  const filtered = <T extends { name: string }>(items: T[]) =>
-    items.filter((v) => v.name.toLowerCase().includes(query.toLowerCase()));
+  const filtered = <T extends { name: string }>(items: T[]) => {
+    const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    return items.filter(item => {
+      const row = item as Record<string, unknown>;
+      const values = ['name', 'id', 'localName', 'scientificName', 'category', 'difficulty', 'ingredients', 'fishIds'].map(key => row[key]);
+      if (Array.isArray(row.fishIds)) {
+        for (const id of row.fishIds) {
+          const fish = catalog?.fish.find(fish => fish.id === id);
+          if (fish) values.push(fish.name, fish.localName, fish.scientificName);
+        }
+      }
+      const text = values.flat().filter(value => typeof value === 'string').join(' ').toLocaleLowerCase();
+      return terms.every(term => text.includes(term));
+    });
+  };
   if (checking)
     return (
       <main className="login">
@@ -302,6 +316,7 @@ export default function Admin() {
               className={tab === t.name ? "nav-item active" : "nav-item"}
               onClick={() => {
                 setTab(t.name);
+                setQuery('');
                 setQuery("");
                 setDrawer(false);
               }}
@@ -555,12 +570,15 @@ export default function Admin() {
               <label className="search">
                 <Search size={18} />
                 <input
-                  aria-label="Search catalog"
+                  type="search"
+                  aria-label={`Search ${tab.toLowerCase()}`}
                   placeholder={`Search ${tab.toLowerCase()}…`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
+              <p role="status" className="fine">{(tab === 'Fish catalog' ? filtered(catalog?.fish || []).length : filtered(catalog?.recipes || []).length)} matching {tab === 'Fish catalog' ? 'fish' : 'recipes'}</p>
+              {(tab === 'Fish catalog' ? filtered(catalog?.fish || []).length : filtered(catalog?.recipes || []).length) === 0 && <Empty text="No matches. Try another name, fish species or ingredient." />}
               <div className="catalog-grid">
                 {tab === "Fish catalog"
                   ? filtered(catalog?.fish || []).map((f) => (
@@ -1077,6 +1095,7 @@ function Editor({
 }) {
   const existingRecipe = editor.kind === 'recipe' ? editor.item as Recipe | undefined : undefined;
   const [procedure, setProcedure] = useState<Procedure[]>((existingRecipe?.steps ?? ['']).map((text,index)=>({text,image:existingRecipe?.stepImages?.[index] ?? null,source:existingRecipe?.stepImageSources?.[index] ?? ''})));
+  const [selectedFish,setSelectedFish] = useState<string[]>(existingRecipe?.fishIds ?? []);
   const [nutrition,setNutrition] = useState<Recipe['nutrition']>(existingRecipe?.nutrition);
   const existingFish = editor.kind === 'fish' ? editor.item as FishRecord | undefined : undefined;
   const [guidance, setGuidance] = useState<Guidance>(existingFish?.guidance ?? emptyGuidance);
@@ -1147,7 +1166,7 @@ function Editor({
                   }
                 : {
                     ...common,
-                    fishIds: data.getAll("fishIds"),
+                    fishIds: selectedFish,
                     category: data.get("category"),
                     minutes: Number(data.get("minutes")),
                     servings: Number(data.get("servings")),
@@ -1228,22 +1247,7 @@ function Editor({
           ) : (
             <>
               <label className="recipe-choice"><input type="checkbox" name="imageIsIllustrative" defaultChecked={r?.imageIsIllustrative !== false} />Image is illustrative (leave checked unless the photo shows this exact fish dish).</label>
-              <label>
-                Fish species
-                <select
-                  name="fishIds"
-                  multiple
-                  required
-                  defaultValue={r?.fishIds || []}
-                  size={Math.min(5, fish.length)}
-                >
-                  {fish.map((f) => (
-                    <option value={f.id} key={f.id}>
-                      {f.localName}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <FishSpeciesLookup fish={fish} selected={selectedFish} change={setSelectedFish}/>
               <div className="form-grid">
                 <label>
                   Category
@@ -1307,10 +1311,10 @@ function Editor({
               {error}
             </p>
           )}
-          <button disabled={busy || uploading} className="btn primary" type="submit" name="intent" value="publish">
+          <button disabled={busy || uploading || (!isFish && selectedFish.length === 0)} className="btn primary" type="submit" name="intent" value="publish">
             {busy ? 'Saving...' : 'Save & enable app sync'}
           </button>
-          <button disabled={busy || uploading} className="btn secondary" type="submit" name="intent" value="draft">Save draft only</button>
+          <button disabled={busy || uploading || (!isFish && selectedFish.length === 0)} className="btn secondary" type="submit" name="intent" value="draft">Save draft only</button>
         </form>
       </section>
     </div>

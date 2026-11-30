@@ -520,6 +520,7 @@ p {
 }
 .search {
   display: flex;
+    flex-direction: row;
   align-items: center;
   gap: 8px;
   border: 1px solid var(--border);
@@ -530,9 +531,13 @@ p {
   color: #6d8896;
 }
 .search input {
+    flex: 1;
+    width: 0;
   border: 0 !important;
   padding-left: 0 !important;
 }
+.search > svg { flex-shrink: 0; }
+.search:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
 .table-wrap {
   overflow-x: auto;
 }
@@ -951,3 +956,15 @@ input[type="checkbox"] {
 .modal { max-width: 1180px; width: calc(100vw - 40px); }
 .recipe-step-editor {display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 16px;}
 .recipe-step-editor > div {padding: 16px; border: 1px solid #b8e9ef; border-radius: 12px;}
+
+.species-lookup {border:1px solid #b8dce7;border-radius:14px;padding:16px;min-width:0;}
+.species-lookup legend {font-weight:700;color:var(--ocean);padding:0 6px;}
+.species-lookup .search {max-width:none;margin:12px 0;}
+.species-selected {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.species-chip {display:inline-flex;align-items:center;gap:8px;background:#def8fa;color:#075378;padding:7px 12px;border-radius:20px;border:1px solid #91dce5;}
+.species-options {max-height:260px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;}
+.species-option {display:flex;flex-direction:row;align-items:center;gap:12px;padding:12px;border:1px solid #dce9ee;border-radius:10px;cursor:pointer;}
+.species-option:has(input:checked) {background:#e5fafc;border-color:#00aabd;}
+.species-option input {width:18px;height:18px;flex-shrink:0;accent-color:#0074de;}
+.species-option span {display:grid;gap:4px;}
+.species-option small {font-weight:400;color:#597183;}
