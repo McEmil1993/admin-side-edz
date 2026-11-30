@@ -2123,6 +2123,11 @@
             "type": "number",
             "const": 1
           },
+          "contentRevision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "fish": {
             "minItems": 1,
             "type": "array",
@@ -2173,6 +2178,7 @@
                         "assets/new-assets/fish/nile_tilapia_transparent.png",
                         "assets/new-assets/fish/bangus_milkfish_transparent.png",
                         "assets/new-assets/fish/catfish_transparent.png",
+                        "assets/new-assets/fish/yellowfin_tuna_transparent.png",
                         "assets/new-assets/fish/dalag.jpg",
                         "assets/new-assets/fish/karpa.jpg",
                         "assets/new-assets/hd/grilled-hd.png",
@@ -2190,6 +2196,158 @@
                 "classifierSupported": {
                   "default": false,
                   "type": "boolean"
+                },
+                "family": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "classification": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "origin": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "size": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "weight": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "guidance": {
+                  "type": "object",
+                  "properties": {
+                    "benefits": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "detail": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 3000
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "detail"
+                        ]
+                      }
+                    },
+                    "precautions": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "detail": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 3000
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "detail"
+                        ]
+                      }
+                    },
+                    "precautionsIntro": {
+                      "type": "string",
+                      "maxLength": 3000
+                    },
+                    "tip": {
+                      "type": "string",
+                      "maxLength": 3000
+                    },
+                    "contraindications": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "detail": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 3000
+                          },
+                          "icon": {
+                            "type": "string",
+                            "enum": [
+                              "pregnancy",
+                              "gout",
+                              "kidney",
+                              "general"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "detail",
+                          "icon"
+                        ]
+                      }
+                    },
+                    "note": {
+                      "type": "string",
+                      "maxLength": 3000
+                    },
+                    "sources": {
+                      "maxItems": 30,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "format": "uri"
+                      }
+                    },
+                    "reviewed": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  },
+                  "required": [
+                    "benefits",
+                    "precautions",
+                    "precautionsIntro",
+                    "tip",
+                    "contraindications",
+                    "note",
+                    "sources"
+                  ]
+                },
+                "recipeRecommendations": {
+                  "maxItems": 60,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                  }
                 }
               },
               "required": [
@@ -2288,6 +2446,7 @@
                         "assets/new-assets/fish/nile_tilapia_transparent.png",
                         "assets/new-assets/fish/bangus_milkfish_transparent.png",
                         "assets/new-assets/fish/catfish_transparent.png",
+                        "assets/new-assets/fish/yellowfin_tuna_transparent.png",
                         "assets/new-assets/fish/dalag.jpg",
                         "assets/new-assets/fish/karpa.jpg",
                         "assets/new-assets/hd/grilled-hd.png",
@@ -2301,6 +2460,9 @@
                       "pattern": "^media\\/[a-f0-9]{64}\\.jpg$"
                     }
                   ]
+                },
+                "imageIsIllustrative": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -2410,6 +2572,7 @@
                   "assets/new-assets/fish/nile_tilapia_transparent.png",
                   "assets/new-assets/fish/bangus_milkfish_transparent.png",
                   "assets/new-assets/fish/catfish_transparent.png",
+                  "assets/new-assets/fish/yellowfin_tuna_transparent.png",
                   "assets/new-assets/fish/dalag.jpg",
                   "assets/new-assets/fish/karpa.jpg",
                   "assets/new-assets/hd/grilled-hd.png",
@@ -2427,6 +2590,158 @@
           "classifierSupported": {
             "default": false,
             "type": "boolean"
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "classification": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "size": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "weight": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "guidance": {
+            "type": "object",
+            "properties": {
+              "benefits": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 3000
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "detail"
+                  ]
+                }
+              },
+              "precautions": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 3000
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "detail"
+                  ]
+                }
+              },
+              "precautionsIntro": {
+                "type": "string",
+                "maxLength": 3000
+              },
+              "tip": {
+                "type": "string",
+                "maxLength": 3000
+              },
+              "contraindications": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "detail": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 3000
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "pregnancy",
+                        "gout",
+                        "kidney",
+                        "general"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "detail",
+                    "icon"
+                  ]
+                }
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 3000
+              },
+              "sources": {
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "format": "uri"
+                }
+              },
+              "reviewed": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "benefits",
+              "precautions",
+              "precautionsIntro",
+              "tip",
+              "contraindications",
+              "note",
+              "sources"
+            ]
+          },
+          "recipeRecommendations": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+            }
           }
         },
         "required": [
@@ -2523,6 +2838,7 @@
                   "assets/new-assets/fish/nile_tilapia_transparent.png",
                   "assets/new-assets/fish/bangus_milkfish_transparent.png",
                   "assets/new-assets/fish/catfish_transparent.png",
+                  "assets/new-assets/fish/yellowfin_tuna_transparent.png",
                   "assets/new-assets/fish/dalag.jpg",
                   "assets/new-assets/fish/karpa.jpg",
                   "assets/new-assets/hd/grilled-hd.png",
@@ -2536,6 +2852,9 @@
                 "pattern": "^media\\/[a-f0-9]{64}\\.jpg$"
               }
             ]
+          },
+          "imageIsIllustrative": {
+            "type": "boolean"
           }
         },
         "required": [

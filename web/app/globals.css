@@ -939,3 +939,11 @@ input[type="checkbox"] {
   padding: 12px;
   background: #f0f8fa;
 }
+.fish-content-section { border: 1px solid #b8e9ef; border-radius: 14px; padding: 16px; min-width: 0; }
+.fish-content-section legend { color: #102774; font-weight: 800; padding: 0 6px; }
+.guidance-card-editor { display: grid; gap: 10px; background: #f0fbfc; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+.recipe-choice { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.recipe-choice input { width: auto; }
+.recipe-choice img { width: 64px; height: 46px; object-fit: cover; border-radius: 8px; }
+.recommendation-order { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.recommendation-order span { flex: 1; min-width: 100px; }

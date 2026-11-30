@@ -9,6 +9,10 @@ export type QueryResult = { rows: Record<string, any>[]; rowCount: number };
 type Executor = Pool | PoolConnection;
 export type Client = { query: Database["query"]; release(): void };
 
+export function decodeJsonColumns(row: Record<string, any>): Record<string, any> {
+  return Object.fromEntries(['body', 'manifest', 'validation'].filter(key => typeof row[key] === 'string').map(key => [key, JSON.parse(row[key])]));
+}
+
 async function query(
   executor: Executor,
   sql: string,
@@ -29,6 +33,8 @@ async function query(
   if (Array.isArray(result)) {
     const rows = result.map((row) => ({
       ...row,
+      // MariaDB exposes JSON as LONGTEXT; MySQL's driver usually decodes it.
+      ...decodeJsonColumns(row),
       ...(Object.hasOwn(row, "disabled")
         ? { disabled: Boolean(row.disabled) }
         : {}),

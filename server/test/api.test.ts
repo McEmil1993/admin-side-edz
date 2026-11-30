@@ -383,3 +383,17 @@ test('catalog pictures stay private as drafts and publish with immutable downloa
   assert.equal(bundled.headers['content-type'],'image/png');
   await request(app).get('/api/v1/media/bundled').query({image:'../../.env'}).expect(404);
 });
+
+test('fish content and ordered recipe previews survive draft save, snapshot and published download', async () => {
+  const catalog = (await request(app).get('/api/v1/admin/catalog').auth(adminToken, {type: 'bearer'}).expect(200)).body;
+  const fish = catalog.fish.find((item: {id: string}) => item.id === 'bangus');
+  fish.recipeRecommendations = catalog.recipes.filter((recipe: {fishIds: string[]}) => recipe.fishIds.includes(fish.id)).slice(0, 3).map((recipe: {id: string}) => recipe.id).reverse();
+  fish.guidance.note = 'Admin-reviewed milkfish preparation and dietary note';
+  await request(app).post('/api/v1/admin/fish').auth(adminToken, {type: 'bearer'}).send(fish).expect(200);
+  const snapshot = (await request(app).post('/api/v1/admin/catalog/releases').auth(adminToken, {type: 'bearer'}).send({}).expect(201)).body;
+  await request(app).post(`/api/v1/admin/releases/${snapshot.id}/publish`).auth(adminToken, {type: 'bearer'}).send({modelId: null}).expect(200);
+  const published = (await request(app).get(`/api/v1/catalog/releases/${snapshot.id}`).expect(200)).body;
+  const saved = published.fish.find((item: {id: string}) => item.id === fish.id);
+  assert.deepEqual(saved.guidance, fish.guidance);
+  assert.deepEqual(saved.recipeRecommendations, fish.recipeRecommendations);
+});

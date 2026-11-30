@@ -1,4 +1,5 @@
 "use client";
+import { FishContentEditor, emptyGuidance, type Guidance } from './fish-content-editor';
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   Fish,
@@ -1005,6 +1006,7 @@ export default function Admin() {
         <Editor
           editor={editor}
           fish={catalog?.fish || []}
+          recipes={catalog?.recipes || []}
           close={() => setEditor(null)}
           save={async (item) => {
             setBusy(true);
@@ -1043,6 +1045,7 @@ function Empty({ text }: { text: string }) {
 function Editor({
   editor,
   fish,
+  recipes,
   close,
   save,
   busy,
@@ -1050,11 +1053,15 @@ function Editor({
 }: {
   editor: { kind: "fish" | "recipe"; item?: FishRecord | Recipe };
   fish: FishRecord[];
+  recipes: Recipe[];
   close: () => void;
   save: (item: unknown) => Promise<void>;
   busy: boolean;
   error: string;
 }) {
+  const existingFish = editor.kind === 'fish' ? editor.item as FishRecord | undefined : undefined;
+  const [guidance, setGuidance] = useState<Guidance>(existingFish?.guidance ?? emptyGuidance);
+  const [recommendations, setRecommendations] = useState<string[]>(existingFish?.recipeRecommendations ?? recipes.filter(recipe => existingFish && recipe.fishIds.includes(existingFish.id)).map(recipe => recipe.id));
   const [image, setImage] = useState(editor.item?.image || (editor.kind === 'fish' ? bundledImages[2] : 'assets/new-assets/hd/grilled-hd.png'));
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -1115,6 +1122,9 @@ function Editor({
                     description: data.get("description"),
                     habitat: data.get("habitat"),
                     classifierSupported: f?.classifierSupported ?? false,
+                    ...Object.fromEntries(['family', 'classification', 'origin', 'size', 'weight'].map(key => [key, String(data.get(key) || '').trim() || undefined])),
+                    guidance: {...guidance, sources: guidance.sources.map(value => value.trim()).filter(Boolean)},
+                    recipeRecommendations: recommendations,
                   }
                 : {
                     ...common,
@@ -1123,6 +1133,7 @@ function Editor({
                     minutes: Number(data.get("minutes")),
                     servings: Number(data.get("servings")),
                     difficulty: data.get("difficulty"),
+                    imageIsIllustrative: data.get('imageIsIllustrative') === 'on',
                     ingredients: String(data.get("ingredients"))
                       .split("\n")
                       .filter(Boolean),
@@ -1188,9 +1199,14 @@ function Editor({
                 Habitat
                 <input name="habitat" defaultValue={f?.habitat} required />
               </label>
+              <div className="form-grid">
+                {(['family', 'classification', 'origin', 'size', 'weight'] as const).map(key => <label key={key}>{({family: 'Family', classification: 'Water type / classification', origin: 'Origin', size: 'Typical size', weight: 'Typical weight'})[key]}<input name={key} maxLength={300} defaultValue={f?.[key]} /></label>)}
+              </div>
+              <FishContentEditor fish={f} recipes={recipes} guidance={guidance} onGuidance={setGuidance} recommendations={recommendations} onRecommendations={setRecommendations} />
             </>
           ) : (
             <>
+              <label className="recipe-choice"><input type="checkbox" name="imageIsIllustrative" defaultChecked={r?.imageIsIllustrative !== false} />Image is illustrative (leave checked unless the photo shows this exact fish dish).</label>
               <label>
                 Fish species
                 <select

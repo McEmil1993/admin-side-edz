@@ -1,0 +1,41 @@
+# Fish content administration and offline sync
+
+## Admin workflow
+
+1. Open **Fish catalog → Edit**. Edit the common/local/scientific names, description, habitat, source, shared fish picture, family, water classification, origin, size and weight.
+2. Add, change or remove cards under **Benefits**, **Precautions**, and **Contraindications**. Each card has a title and details. Enter evidence URLs and the actual content review date; saving a draft does not verify health claims.
+3. Open **Recipes → Edit** to choose the applicable fish, ingredients, instructions, and upload the dish picture. Uncheck **Image is illustrative** only for a photo that depicts that dish. The existing upload workflow stores normalized JPEG bytes in the database; no remote image URL is needed by the phone.
+4. Back in the fish editor, choose recipes under **Recipe Recommendations & preview images**. Use the up/down controls to order them. The first three appear as the image strip on Fish Details. A recipe must explicitly include that fish in `fishIds`. An empty selection means no recommendations; an absent field in an older catalog falls back to all linked recipes.
+5. Save the draft. In **Models & releases**, create a catalog snapshot, select the new snapshot and publish it. A catalog-only publication is sufficient for text/recipe/photo changes; no model retraining is needed. A new classifier species still requires a compatible trained model.
+6. On the phone, open **App Settings → Sync & storage → Sync now** while online. The app downloads the published catalog and required photos, validates their checksums and fields, and commits them to SQLite together. Reopen Fish Details to see the installed version. Offline use works after installation.
+
+Draft save writes to MariaDB immediately. Mobile installation requires explicit publication followed by manual sync. Account registration/photo synchronization can still run automatically, but it does not install catalog changes.
+
+## MariaDB/MySQL and SQLite mapping
+
+The existing project stores a catalog document in database JSON/text columns; it does not use separate SQL columns for every screen. There is no destructive schema migration for this feature. Field names, types, IDs, order and image references are shared through `contracts/src/index.ts` and the Flutter validator in `lib/data/fish_content.dart`.
+
+| Server MariaDB/MySQL | Mobile SQLite | Shared content |
+| --- | --- | --- |
+| `draft_catalog.body` | Not downloaded | Editable admin draft |
+| `catalogs.body` (published immutable snapshot) | `state.value` where `key='catalog'` | `fish[]`, `recipes[]`, `media[]` |
+| `catalogs.body.fish[].guidance` | Same nested path in stored catalog | Benefits, precautions, contraindications, tips, source URLs, review date |
+| `catalogs.body.fish[].recipeRecommendations` | Same nested path | Ordered recipe IDs |
+| `catalogs.body.recipes[].fishIds` | Same nested path | Applicable fish IDs |
+| `catalogs.body.recipes[].image` | Same nested path | Bundled path or `media/<sha256>.jpg` |
+| `catalog_media` (`sha256`, `mime`, `body`, `bytes`) | `catalog_media` (`image`, `bytes`) | Same SHA-addressed JPEG bytes; sync verifies size and hash |
+| `active_release` / `releases` | `state` where `key='release'` | Installed catalog/model release identity |
+
+SQLite and MariaDB use different SQL storage types; the shared JSON contract is the compatibility boundary. MariaDB commonly returns JSON as text while MySQL commonly returns decoded JSON. The database adapter now handles both forms. Publishing and download retain all fish guidance fields and metadata.
+
+Do not edit published snapshots directly in phpMyAdmin: use a new draft and publication so the phone receives a new release ID. Repeated sync of the same release does not reinstall it. A downloaded server catalog is authoritative; the bundled catalog does not inject missing guidance into it on restart.
+
+For an existing MariaDB installation, set `server/.env` `DATABASE_URL` to the actual server using the `mysql://` URI scheme required by the mysql2 driver. Keep credentials private. The checked-in Docker Compose stack still uses MySQL 8.4; this change does not convert an existing database or switch its storage volume. The phone's `API_ORIGIN` must point to the reachable backend API; release APKs require HTTPS.
+
+## Validation
+
+- Server contract tests cover field retention, recipe ordering, cross-species/duplicate rejection, invalid sources/cards/dates, and MariaDB text JSON decoding.
+- SQLite sync tests cover manual installation, background sync preserving the old catalog, offline reopening with new text/images, and failed updates retaining the previous catalog.
+- The live API test also covers draft save → snapshot → publish → download for fish guidance and recommendations; it requires an isolated reachable `TEST_DATABASE_URL` database named `fish2dish_test`.
+
+No APK is built by this change. Rebuild the app once to include the new content fields and manual catalog installation behavior; subsequent compatible published content changes install through Sync now.

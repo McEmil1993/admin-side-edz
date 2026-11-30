@@ -1,0 +1,42 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { catalogSchema, fishSchema } from '@fish2dish/contracts';
+import { decodeJsonColumns } from '../src/db.js';
+
+const bundled = JSON.parse(await readFile(new URL('../../../app-side/assets/data/catalog.json', import.meta.url), 'utf8'));
+test('shared contract preserves fish guidance, metadata and ordered recommendations in release JSON', () => {
+  const catalog = structuredClone(bundled);
+  const fish = catalog.fish[0];
+  fish.recipeRecommendations = catalog.recipes.filter((r: {fishIds: string[]}) => r.fishIds.includes(fish.id)).slice(0, 3).map((r: {id: string}) => r.id).reverse();
+  const result = catalogSchema.parse(catalog);
+  assert.deepEqual(result.fish[0].guidance, fish.guidance);
+  assert.deepEqual(result.fish[0].recipeRecommendations, fish.recipeRecommendations);
+  assert.equal(result.fish[0].family, fish.family);
+  assert.deepEqual(result, catalogSchema.parse(JSON.parse(JSON.stringify(result))));
+});
+test('recommendations reject another fish recipe and duplicate IDs', () => {
+  const catalog = structuredClone(bundled);
+  catalog.fish[0].recipeRecommendations = ['grilled-bangus'];
+  assert.equal(catalogSchema.safeParse(catalog).success, false);
+  catalog.fish[0].recipeRecommendations = ['grilled-tilapia', 'grilled-tilapia'];
+  assert.equal(catalogSchema.safeParse(catalog).success, false);
+});
+test('guidance rejects malformed cards, unsafe source URLs and invalid review dates', () => {
+  for (const edit of [
+    (f: any) => f.guidance.benefits[0].title = '',
+    (f: any) => f.guidance.sources = ['javascript:alert(1)'],
+    (f: any) => f.guidance.reviewed = '2026-02-30',
+    (f: any) => f.guidance.contraindications[0].icon = 'unknown',
+  ]) {
+    const fish = structuredClone(bundled.fish[0]); edit(fish);
+    assert.equal(fishSchema.safeParse(fish).success, false);
+  }
+});
+test('MariaDB text JSON and MySQL parsed JSON produce the same catalog record', () => {
+  const row = {body: JSON.stringify(bundled), manifest: JSON.stringify({labels: ['tilapia']}), validation: JSON.stringify({valid: true}), name: 'Unchanged'};
+  const decoded = {...row, ...decodeJsonColumns(row)};
+  assert.deepEqual(decoded.body, bundled);
+  assert.deepEqual(decoded.manifest, {labels: ['tilapia']});
+  assert.deepEqual({...decoded, ...decodeJsonColumns(decoded)}, decoded);
+});

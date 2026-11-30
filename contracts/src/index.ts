@@ -6,6 +6,7 @@ export const bundledImages = [
   "assets/new-assets/fish/nile_tilapia_transparent.png",
   "assets/new-assets/fish/bangus_milkfish_transparent.png",
   "assets/new-assets/fish/catfish_transparent.png",
+  "assets/new-assets/fish/yellowfin_tuna_transparent.png",
   "assets/new-assets/fish/dalag.jpg",
   "assets/new-assets/fish/karpa.jpg",
   "assets/new-assets/hd/grilled-hd.png",
@@ -15,6 +16,17 @@ export const bundledImages = [
 ] as const;
 export const imageReference = z.union([z.enum(bundledImages), z.string().regex(/^media\/[a-f0-9]{64}\.jpg$/)]);
 const short = z.string().trim().min(1).max(300);
+const guidanceCard = z.object({title: short, detail: z.string().trim().min(1).max(3000)});
+export const guidanceSchema = z.object({
+  benefits: z.array(guidanceCard).max(20),
+  precautions: z.array(guidanceCard).max(20),
+  precautionsIntro: z.string().trim().max(3000),
+  tip: z.string().trim().max(3000),
+  contraindications: z.array(guidanceCard.extend({icon: z.enum(['pregnancy', 'gout', 'kidney', 'general'])})).max(20),
+  note: z.string().trim().max(3000),
+  sources: z.array(z.url().max(1000).refine(value => value.startsWith('https://'), 'Use an HTTPS source URL')).max(30),
+  reviewed: z.iso.date().optional(),
+});
 export const fishSchema = z.object({
   id: entityId,
   name: short,
@@ -25,6 +37,13 @@ export const fishSchema = z.object({
   source: short,
   image: imageReference,
   classifierSupported: z.boolean().default(false),
+  family: short.optional(),
+  classification: short.optional(),
+  origin: short.optional(),
+  size: short.optional(),
+  weight: short.optional(),
+  guidance: guidanceSchema.optional(),
+  recipeRecommendations: z.array(entityId).max(60).optional(),
 });
 export const recipeSchema = z.object({
   id: entityId,
@@ -38,10 +57,12 @@ export const recipeSchema = z.object({
   steps: z.array(z.string().trim().min(1).max(2000)).min(1).max(50),
   source: short,
   image: imageReference,
+  imageIsIllustrative: z.boolean().optional(),
 });
 export const catalogSchema = z
   .object({
     schemaVersion: z.literal(1),
+    contentRevision: z.number().int().nonnegative().optional(),
     fish: z.array(fishSchema).min(1),
     recipes: z.array(recipeSchema),
     media: z.array(z.object({
@@ -61,6 +82,11 @@ export const catalogSchema = z
     for (const r of c.recipes)
       if (r.fishIds.some((id) => !c.fish.some((f) => f.id === id)))
         ctx.addIssue({ code: "custom", message: `Unknown fish in ${r.id}` });
+    for (const fish of c.fish) {
+      const ids = fish.recipeRecommendations;
+      if (ids && (new Set(ids).size !== ids.length || ids.some(id => !c.recipes.some(recipe => recipe.id === id && recipe.fishIds.includes(fish.id)))))
+        ctx.addIssue({code: 'custom', message: `Recommendations for ${fish.id} must be unique recipes linked to that fish`});
+    }
   });
 export const credentialsSchema = z.object({
   email: z
