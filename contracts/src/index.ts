@@ -62,6 +62,9 @@ export const recipeSchema = z.object({
   source: short,
   image: imageReference,
   imageIsIllustrative: z.boolean().optional(),
+  stepImages: z.array(imageReference.nullable()).max(50).optional(),
+  stepImageSources: z.array(z.string().trim().max(1000)).max(50).optional(),
+  nutrition: z.object({serving: short, notes: z.string().trim().max(3000), source: z.url().max(1000), values: z.array(z.object({label: short, value: short})).min(1).max(30)}).optional(),
 });
 export const diseaseSchema = z.object({id: entityId, name: short, category: z.enum(['Parasitic', 'Bacterial', 'Fungal / water mold', 'Viral']), symptoms: z.string().trim().min(1).max(6000), cause: z.string().trim().min(1).max(6000), management: z.string().trim().min(1).max(6000), source: z.url().max(1000).refine(value => value.startsWith('https://')), image: imageReference});
 export type Disease = z.infer<typeof diseaseSchema>;
@@ -86,6 +89,9 @@ export const catalogSchema = z
     for (const group of [c.fish, c.recipes, c.diseases ?? []])
       if (new Set(group.map((v) => v.id)).size !== group.length)
         ctx.addIssue({ code: "custom", message: "Duplicate IDs" });
+    for (const r of c.recipes)
+      if ((r.stepImages && r.stepImages.length !== r.steps.length) || (r.stepImageSources && r.stepImageSources.length !== r.steps.length))
+        ctx.addIssue({code:'custom',message:`Step images and credits must match step count in ${r.id}`});
     for (const r of c.recipes)
       if (r.fishIds.some((id) => !c.fish.some((f) => f.id === id)))
         ctx.addIssue({ code: "custom", message: `Unknown fish in ${r.id}` });

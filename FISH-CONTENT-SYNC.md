@@ -1,5 +1,13 @@
 # Fish content administration and offline sync
 
+## Recipe procedures, nutrition and extra-large editor
+
+The admin editor now expands to 1180px on large displays while fitting mobile screens. Recipes use individual procedure cards: add/remove/reorder instructions and upload a separate JPEG/PNG/WebP for each step, with optional author/source/license credit. The instruction and its image move together. A step without an image shows a placeholder in guided cooking instead of repeating the finished dish photo.
+
+Optional nutrition includes serving basis, named values with units, source URL and notes. Enter values from your reviewed recipe calculation/source; the app does not invent nutrition. All fields travel inside the existing catalog: `steps`, aligned nullable `stepImages`, aligned `stepImageSources`, and optional `nutrition`. Step images join the same published metadata, authorization, checksum-download and SQLite media flow. The existing catalog limit remains 100 distinct downloaded pictures and 60 MiB total; shared pictures are deduplicated.
+
+Save & enable app sync, then app Sync now installs recipe ingredients, procedure, nutrition and pictures together. Deploy the updated backend/frontend and install the updated APK once for these new fields. Subsequent compatible edits are data updates. Sample CC0 static illustrations and license/source notes are in `reports/recipe-step-samples/`; they are optional uploads rather than automatically assigned images.
+
 ## Fish Diseases
 
 The admin sidebar now includes **Fish Diseases**. Add/edit a stable ID, name, category, symptoms, causes, treatment/management, HTTPS evidence source and shared/uploaded image. **Save & enable app sync** saves the record and publishes the catalog. **Save draft only** does not change mobile data. Existing draft catalogs without a diseases key receive the four bundled reference records during the normal seed/startup step; existing disease lists, including deliberately empty lists, are retained.

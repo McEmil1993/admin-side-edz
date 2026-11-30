@@ -947,3 +947,7 @@ input[type="checkbox"] {
 .recipe-choice img { width: 64px; height: 46px; object-fit: cover; border-radius: 8px; }
 .recommendation-order { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
 .recommendation-order span { flex: 1; min-width: 100px; }
+
+.modal { max-width: 1180px; width: calc(100vw - 40px); }
+.recipe-step-editor {display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 16px;}
+.recipe-step-editor > div {padding: 16px; border: 1px solid #b8e9ef; border-radius: 12px;}

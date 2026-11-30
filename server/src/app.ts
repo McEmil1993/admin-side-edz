@@ -386,7 +386,7 @@ export function createApp(
     const image = `media/${name}`;
     // Draft media stays private; published snapshot images remain downloadable for rollback.
     const published = (await db.query(`SELECT c.id FROM catalogs c JOIN releases r ON r.catalog_id=c.id
-      WHERE JSON_SEARCH(c.body, 'one', ?, NULL, '$.fish[*].image', '$.recipes[*].image', '$.diseases[*].image') IS NOT NULL LIMIT 1`, [image])).rowCount > 0;
+      WHERE JSON_SEARCH(c.body, 'one', ?, NULL, '$.fish[*].image', '$.recipes[*].image', '$.diseases[*].image', '$.recipes[*].stepImages[*]') IS NOT NULL LIMIT 1`, [image])).rowCount > 0;
     if (!published) {
       const token = req.headers.authorization?.replace(/^Bearer /, '') || req.headers.cookie?.split(';').map(v=>v.trim()).find(v=>v.startsWith('f2d_session='))?.substring('f2d_session='.length);
       const user = token ? (await db.query(`SELECT u.role,u.disabled FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>UTC_TIMESTAMP(3)`, [digest(token)])).rows[0] : null;
@@ -549,7 +549,7 @@ export function createApp(
     await freezeCatalogImages(body,
       async image => normalizeAvatar(await readFile(resolve(fileURLToPath(new URL('../../../app-side/', import.meta.url)), image)), root, 1600),
       async (sha, bytes) => { await db.query("INSERT IGNORE INTO catalog_media(sha256,mime,body,bytes) VALUES(?,'image/jpeg',?,?)", [sha, bytes, bytes.length]); });
-    const references = [...new Set([...body.fish,...body.recipes,...(body.diseases ?? [])].map(item=>item.image).filter(image=>image.startsWith('media/')))];
+    const references = [...new Set([...body.fish,...body.recipes,...(body.diseases ?? [])].map(item=>item.image).concat(body.recipes.flatMap(recipe => (recipe.stepImages ?? []).filter((image): image is string => image != null))).filter(image=>image.startsWith('media/')))];
     body.media = [];
     for (const image of references) {
       const media = (await db.query('SELECT sha256,bytes,mime FROM catalog_media WHERE sha256=?',[image.slice(6,70)])).rows[0];

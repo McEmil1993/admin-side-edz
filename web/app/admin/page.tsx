@@ -1,4 +1,5 @@
 "use client";
+import {RecipeProcedureEditor, NutritionEditor, type Procedure} from './recipe-procedure-editor';
 import { DiseaseManager } from './disease-manager';
 import { FishContentEditor, emptyGuidance, type Guidance } from './fish-content-editor';
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -1074,6 +1075,9 @@ function Editor({
   busy: boolean;
   error: string;
 }) {
+  const existingRecipe = editor.kind === 'recipe' ? editor.item as Recipe | undefined : undefined;
+  const [procedure, setProcedure] = useState<Procedure[]>((existingRecipe?.steps ?? ['']).map((text,index)=>({text,image:existingRecipe?.stepImages?.[index] ?? null,source:existingRecipe?.stepImageSources?.[index] ?? ''})));
+  const [nutrition,setNutrition] = useState<Recipe['nutrition']>(existingRecipe?.nutrition);
   const existingFish = editor.kind === 'fish' ? editor.item as FishRecord | undefined : undefined;
   const [guidance, setGuidance] = useState<Guidance>(existingFish?.guidance ?? emptyGuidance);
   const [recommendations, setRecommendations] = useState<string[]>(existingFish?.recipeRecommendations ?? recipes.filter(recipe => existingFish && recipe.fishIds.includes(existingFish.id)).map(recipe => recipe.id));
@@ -1152,9 +1156,10 @@ function Editor({
                     ingredients: String(data.get("ingredients"))
                       .split("\n")
                       .filter(Boolean),
-                    steps: String(data.get("steps"))
-                      .split("\n")
-                      .filter(Boolean),
+                    steps: procedure.map(step=>step.text),
+                    stepImages: procedure.map(step=>step.image),
+                    stepImageSources: procedure.map(step=>step.source),
+                    nutrition,
                   },
               (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') !== 'draft',
             );
@@ -1286,15 +1291,8 @@ function Editor({
                   required
                 />
               </label>
-              <label>
-                Cooking steps · one per line
-                <textarea
-                  name="steps"
-                  rows={6}
-                  defaultValue={r?.steps.join("\n")}
-                  required
-                />
-              </label>
+              <RecipeProcedureEditor steps={procedure} change={setProcedure} busyChanged={setUploading}/>
+              <NutritionEditor value={nutrition} change={setNutrition}/>
             </>
           )}
           <label>

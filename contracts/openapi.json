@@ -2683,6 +2683,103 @@
                 },
                 "imageIsIllustrative": {
                   "type": "boolean"
+                },
+                "stepImages": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "assets/client-backgrounds/client-disease-ich.png",
+                              "assets/client-backgrounds/client-disease-ulcer.png",
+                              "assets/client-backgrounds/client-disease-fungal.png",
+                              "assets/client-backgrounds/client-library-disease.png",
+                              "assets/images/fish.svg",
+                              "assets/images/dish.svg",
+                              "assets/new-assets/fish/nile_tilapia_transparent.png",
+                              "assets/new-assets/fish/bangus_milkfish_transparent.png",
+                              "assets/new-assets/fish/catfish_transparent.png",
+                              "assets/new-assets/fish/yellowfin_tuna_transparent.png",
+                              "assets/new-assets/fish/dalag.jpg",
+                              "assets/new-assets/fish/karpa.jpg",
+                              "assets/new-assets/hd/grilled-hd.png",
+                              "assets/new-assets/hd/fried-hd.png",
+                              "assets/new-assets/hd/soup-hd.png",
+                              "assets/new-assets/hd/stew-hd.png"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^media\\/[a-f0-9]{64}\\.jpg$"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "stepImageSources": {
+                  "maxItems": 50,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "nutrition": {
+                  "type": "object",
+                  "properties": {
+                    "serving": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "notes": {
+                      "type": "string",
+                      "maxLength": 3000
+                    },
+                    "source": {
+                      "type": "string",
+                      "maxLength": 1000,
+                      "format": "uri"
+                    },
+                    "values": {
+                      "minItems": 1,
+                      "maxItems": 30,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "serving",
+                    "notes",
+                    "source",
+                    "values"
+                  ]
                 }
               },
               "required": [
@@ -3252,6 +3349,103 @@
           },
           "imageIsIllustrative": {
             "type": "boolean"
+          },
+          "stepImages": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "assets/client-backgrounds/client-disease-ich.png",
+                        "assets/client-backgrounds/client-disease-ulcer.png",
+                        "assets/client-backgrounds/client-disease-fungal.png",
+                        "assets/client-backgrounds/client-library-disease.png",
+                        "assets/images/fish.svg",
+                        "assets/images/dish.svg",
+                        "assets/new-assets/fish/nile_tilapia_transparent.png",
+                        "assets/new-assets/fish/bangus_milkfish_transparent.png",
+                        "assets/new-assets/fish/catfish_transparent.png",
+                        "assets/new-assets/fish/yellowfin_tuna_transparent.png",
+                        "assets/new-assets/fish/dalag.jpg",
+                        "assets/new-assets/fish/karpa.jpg",
+                        "assets/new-assets/hd/grilled-hd.png",
+                        "assets/new-assets/hd/fried-hd.png",
+                        "assets/new-assets/hd/soup-hd.png",
+                        "assets/new-assets/hd/stew-hd.png"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^media\\/[a-f0-9]{64}\\.jpg$"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "stepImageSources": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "nutrition": {
+            "type": "object",
+            "properties": {
+              "serving": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 3000
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 1000,
+                "format": "uri"
+              },
+              "values": {
+                "minItems": 1,
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "serving",
+              "notes",
+              "source",
+              "values"
+            ]
           }
         },
         "required": [

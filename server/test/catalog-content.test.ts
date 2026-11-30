@@ -23,10 +23,15 @@ test('publishing freezes changed bytes at the same bundled path and deduplicates
 test('shared contract preserves fish guidance, metadata and ordered recommendations in release JSON', () => {
   const catalog = structuredClone(bundled);
   const fish = catalog.fish[0];
+  catalog.recipes[0].stepImages = catalog.recipes[0].steps.map(() => catalog.recipes[0].image);
+  catalog.recipes[0].stepImageSources = catalog.recipes[0].steps.map(() => 'CC0 example credit');
+  catalog.recipes[0].nutrition = {serving:'1 portion',notes:'Test fixture',source:'https://example.com/nutrition',values:[{label:'Protein',value:'20 g'}]};
   fish.recipeRecommendations = catalog.recipes.filter((r: {fishIds: string[]}) => r.fishIds.includes(fish.id)).slice(0, 3).map((r: {id: string}) => r.id).reverse();
   const result = catalogSchema.parse(catalog);
   assert.deepEqual(result.fish[0].guidance, fish.guidance);
   assert.deepEqual(result.diseases, catalog.diseases);
+  assert.deepEqual(result.recipes[0].stepImages, catalog.recipes[0].stepImages);
+  assert.deepEqual(result.recipes[0].nutrition, catalog.recipes[0].nutrition);
   assert.deepEqual(result.fish[0].recipeRecommendations, fish.recipeRecommendations);
   assert.equal(result.fish[0].family, fish.family);
   assert.deepEqual(result, catalogSchema.parse(JSON.parse(JSON.stringify(result))));
