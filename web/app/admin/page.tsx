@@ -1,9 +1,10 @@
 "use client";
 import {FishSpeciesLookup} from './fish-species-lookup';
+import {RecipeZipImport} from './recipe-zip-import';
 import {RecipeProcedureEditor, NutritionEditor, type Procedure} from './recipe-procedure-editor';
 import { DiseaseManager } from './disease-manager';
 import { FishContentEditor, emptyGuidance, type Guidance } from './fish-content-editor';
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useRef, type FormEvent } from "react";
 import {
   Fish,
   LayoutDashboard,
@@ -1094,6 +1095,20 @@ function Editor({
   error: string;
 }) {
   const existingRecipe = editor.kind === 'recipe' ? editor.item as Recipe | undefined : undefined;
+  const recipeForm = useRef<HTMLFormElement>(null);
+  function applyImportedRecipe(recipe: Recipe) {
+    const form = recipeForm.current;
+    if (!form) return;
+    for (const [name, value] of Object.entries({id: recipe.id, name:recipe.name, source:recipe.source, category:recipe.category, difficulty:recipe.difficulty, minutes:String(recipe.minutes), servings:String(recipe.servings), ingredients:recipe.ingredients.join('\n')})) {
+      const field = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+      if (field) field.value = value;
+    }
+    (form.elements.namedItem('imageIsIllustrative') as HTMLInputElement).checked = recipe.imageIsIllustrative !== false;
+    setImage(recipe.image);
+    setSelectedFish(recipe.fishIds);
+    setProcedure(recipe.steps.map((text,index) => ({text,image:recipe.stepImages?.[index] ?? null,source:recipe.stepImageSources?.[index] ?? ''})));
+    setNutrition(recipe.nutrition);
+  }
   const [procedure, setProcedure] = useState<Procedure[]>((existingRecipe?.steps ?? ['']).map((text,index)=>({text,image:existingRecipe?.stepImages?.[index] ?? null,source:existingRecipe?.stepImageSources?.[index] ?? ''})));
   const [selectedFish,setSelectedFish] = useState<string[]>(existingRecipe?.fishIds ?? []);
   const [nutrition,setNutrition] = useState<Recipe['nutrition']>(existingRecipe?.nutrition);
@@ -1134,6 +1149,7 @@ function Editor({
           </h2>
           <button
             aria-label="Close editor"
+            disabled={uploading || busy}
             className="icon-button"
             onClick={close}
           >
@@ -1141,6 +1157,7 @@ function Editor({
           </button>
         </div>
         <form
+          ref={recipeForm}
           className="stack"
           onSubmit={(e) => {
             e.preventDefault();
@@ -1184,6 +1201,8 @@ function Editor({
             );
           }}
         >
+          {!isFish && <RecipeZipImport fishIds={fish.map(row=>row.id)} editingId={existingRecipe?.id} disabled={busy || uploading} busyChanged={setUploading} imported={applyImportedRecipe}/>}
+          <fieldset disabled={busy || uploading} style={{display:'contents'}}>
           <div className="catalog-picture-editor">
             <img src={mediaUrl(image)} alt="Catalog picture preview" style={{width:'100%',height:200,objectFit:'contain',background:'#eef8fa'}} />
             <label>Shared picture
@@ -1315,6 +1334,7 @@ function Editor({
             {busy ? 'Saving...' : 'Save & enable app sync'}
           </button>
           <button disabled={busy || uploading || (!isFish && selectedFish.length === 0)} className="btn secondary" type="submit" name="intent" value="draft">Save draft only</button>
+          </fieldset>
         </form>
       </section>
     </div>
