@@ -23,6 +23,7 @@ const schemas = Object.fromEntries(
 schemas.CatalogMediaUpload = z.toJSONSchema(z.object({imageBase64:z.string().min(4).max(2800000)}));
 type Route = [string, string, string, string?, string?];
 const routes: Route[] = [
+  ['post', '/admin/catalog/publish-current', 'Snapshot saved draft and publish it for manual app sync, retaining the active validated model'],
   ["post", "/admin/media", "Upload catalog JPEG/PNG/WebP; normalize up to 1600px, return immutable image reference", "CatalogMediaUpload"],
   ["get", "/media/bundled", "Shared allowlisted bundled asset; image query parameter"],
   ["get", "/health", "Backend and database reachability"],

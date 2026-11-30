@@ -1,5 +1,11 @@
 # Fish content administration and offline sync
 
+Update: the default fish/recipe action is now **Save & enable app sync**, which saves the draft and creates/publishes a new catalog snapshot. **Save draft only** remains available. To publish edits already saved earlier, use **Publish saved changes for app sync** in Fish catalog or Recipes. Publication retains the active validated model; it does not silently switch the classifier. This publishes the entire saved catalog, including other saved draft edits.
+
+Production inspection on 30 November 2026 found public release sequence 2 with no `guidance` field for any of its five fish. Sync could not obtain guidance from that published snapshot regardless of what the private draft contained. No production data was mutated during inspection. Deploy the updated admin/backend before using the new actions; existing production can also publish a newly created snapshot through Models & releases.
+
+The updated app shows the installed release and number of fish with populated guidance, refreshes an open Fish Details page on successful installation, and reuses an already-installed identical model instead of blocking text/image changes on another model download. These source changes require one new app build; they were not deployed or built into an APK here.
+
 ## Admin workflow
 
 1. Open **Fish catalog → Edit**. Edit the common/local/scientific names, description, habitat, source, shared fish picture, family, water classification, origin, size and weight.

@@ -11,6 +11,51 @@
     }
   ],
   "paths": {
+    "/admin/catalog/publish-current": {
+      "post": {
+        "summary": "Snapshot saved draft and publish it for manual app sync, retaining the active validated model",
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Session required or expired"
+          },
+          "403": {
+            "description": "Role/origin denied"
+          },
+          "409": {
+            "description": "Conflict or missing release prerequisites"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "500": {
+            "description": "Server failure"
+          }
+        }
+      }
+    },
     "/admin/media": {
       "post": {
         "summary": "Upload catalog JPEG/PNG/WebP; normalize up to 1600px, return immutable image reference",

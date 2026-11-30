@@ -538,7 +538,7 @@ export function createApp(
     app.post(`${base}/admin/${collection}`, save);
     app.patch(`${base}/admin/${collection}/:id`, save);
   }
-  app.post(`${base}/admin/catalog/releases`, async (req: AuthRequest, res) => {
+  async function snapshot(actor: string) {
     const body = catalogSchema.parse(
       (await db.query("SELECT body FROM draft_catalog WHERE id=1")).rows[0]
         .body,
@@ -560,10 +560,13 @@ export function createApp(
       ]);
       const r = (await c.query("SELECT * FROM catalogs WHERE id=?", [id]))
         .rows[0];
-      await audit(c, req.user!.id, "catalog.snapshot", r.id);
+      await audit(c, actor, "catalog.snapshot", r.id);
       return r;
     });
-    res.status(201).json(row);
+    return row;
+  }
+  app.post(`${base}/admin/catalog/releases`, async (req: AuthRequest, res) => {
+    res.status(201).json(await snapshot(req.user!.id));
   });
   app.get(`${base}/admin/catalog/releases`, async (_req, res) =>
     res.json(
@@ -630,6 +633,11 @@ export function createApp(
       return row;
     });
   }
+  app.post(`${base}/admin/catalog/publish-current`, async (req: AuthRequest, res) => {
+    const current = (await db.query('SELECT r.model_id FROM active_release a JOIN releases r ON r.id=a.release_id WHERE a.id=1')).rows[0];
+    const catalog = await snapshot(req.user!.id);
+    res.status(201).json(await publish(catalog.id as string, current?.model_id as string | null ?? null, req.user!.id));
+  });
   app.post(
     `${base}/admin/releases/:id/publish`,
     async (req: AuthRequest, res) => {

@@ -530,9 +530,12 @@ export default function Admin() {
                     </span>
                   </h2>
                   <p className="muted">
-                    Draft changes reach the app after a release is published.
+                    Use Save &amp; enable app sync, then press Sync now on the phone.
                   </p>
                 </div>
+                <button disabled={busy} className="btn secondary" onClick={() => act(() => api('/admin/catalog/publish-current', {method: 'POST', body: '{}'}), 'Catalog published. Press Sync now on the phone.')}>
+                  Publish saved changes for app sync
+                </button>
                 <button
                   className="btn primary"
                   onClick={() =>
@@ -1008,7 +1011,7 @@ export default function Admin() {
           fish={catalog?.fish || []}
           recipes={catalog?.recipes || []}
           close={() => setEditor(null)}
-          save={async (item) => {
+          save={async (item, publishForSync) => {
             setBusy(true);
             setError("");
             try {
@@ -1016,10 +1019,14 @@ export default function Admin() {
                 `/admin/${editor.kind === "fish" ? "fish" : "recipes"}`,
                 { method: "POST", body: JSON.stringify(item) },
               );
+              if (publishForSync) {
+                try { await api('/admin/catalog/publish-current', {method: 'POST', body: '{}'}); }
+                catch (error) { throw new Error(`Draft saved, but publication failed: ${(error as Error).message}`); }
+              }
               await load();
               setEditor(null);
               setNotice(
-                "Draft saved. Publish a catalog release to sync it to devices.",
+                publishForSync ? 'Saved and published. Press Sync now on the phone.' : 'Draft saved only. Publish saved changes before syncing the phone.',
               );
             } catch (e) {
               setError((e as Error).message);
@@ -1055,7 +1062,7 @@ function Editor({
   fish: FishRecord[];
   recipes: Recipe[];
   close: () => void;
-  save: (item: unknown) => Promise<void>;
+  save: (item: unknown, publishForSync: boolean) => Promise<void>;
   busy: boolean;
   error: string;
 }) {
@@ -1141,6 +1148,7 @@ function Editor({
                       .split("\n")
                       .filter(Boolean),
                   },
+              (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') !== 'draft',
             );
           }}
         >
@@ -1293,9 +1301,10 @@ function Editor({
               {error}
             </p>
           )}
-          <button disabled={busy || uploading} className="btn primary">
-            {busy ? "Saving…" : "Save draft"}
+          <button disabled={busy || uploading} className="btn primary" type="submit" name="intent" value="publish">
+            {busy ? 'Saving...' : 'Save & enable app sync'}
           </button>
+          <button disabled={busy || uploading} className="btn secondary" type="submit" name="intent" value="draft">Save draft only</button>
         </form>
       </section>
     </div>

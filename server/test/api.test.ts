@@ -390,9 +390,9 @@ test('fish content and ordered recipe previews survive draft save, snapshot and 
   fish.recipeRecommendations = catalog.recipes.filter((recipe: {fishIds: string[]}) => recipe.fishIds.includes(fish.id)).slice(0, 3).map((recipe: {id: string}) => recipe.id).reverse();
   fish.guidance.note = 'Admin-reviewed milkfish preparation and dietary note';
   await request(app).post('/api/v1/admin/fish').auth(adminToken, {type: 'bearer'}).send(fish).expect(200);
-  const snapshot = (await request(app).post('/api/v1/admin/catalog/releases').auth(adminToken, {type: 'bearer'}).send({}).expect(201)).body;
-  await request(app).post(`/api/v1/admin/releases/${snapshot.id}/publish`).auth(adminToken, {type: 'bearer'}).send({modelId: null}).expect(200);
-  const published = (await request(app).get(`/api/v1/catalog/releases/${snapshot.id}`).expect(200)).body;
+  await request(app).post('/api/v1/admin/catalog/publish-current').send({}).expect(401);
+  const release = (await request(app).post('/api/v1/admin/catalog/publish-current').auth(adminToken, {type: 'bearer'}).send({}).expect(201)).body;
+  const published = (await request(app).get(`/api/v1/catalog/releases/${release.catalog_id}`).expect(200)).body;
   const saved = published.fish.find((item: {id: string}) => item.id === fish.id);
   assert.deepEqual(saved.guidance, fish.guidance);
   assert.deepEqual(saved.recipeRecommendations, fish.recipeRecommendations);
