@@ -1201,7 +1201,7 @@ function Editor({
             );
           }}
         >
-          {!isFish && <RecipeZipImport fishIds={fish.map(row=>row.id)} editingId={existingRecipe?.id} disabled={busy || uploading} busyChanged={setUploading} imported={applyImportedRecipe}/>}
+          {!isFish && <RecipeZipImport fishIds={fish.map(row=>row.id)} editingId={existingRecipe?.id} currentImage={image} disabled={busy || uploading} busyChanged={setUploading} imported={applyImportedRecipe}/>}
           <fieldset disabled={busy || uploading} style={{display:'contents'}}>
           <div className="catalog-picture-editor">
             <img src={mediaUrl(image)} alt="Catalog picture preview" style={{width:'100%',height:200,objectFit:'contain',background:'#eef8fa'}} />

@@ -13,14 +13,29 @@ test('imports flat and folder packages, ignoring nested ZIPs', () => {
     assert.equal(result.recipe.id,recipe.id); assert.equal(result.pictures.size,3); assert.deepEqual(result.steps,['one.png','two.png']);
   }
 });
-test('rejects missing photos, unknown fish, and mismatched edit IDs', () => {
-  assert.throws(()=>readRecipePackage(archive({image:'missing.png'}),['tilapia']),/Missing image/);
+test('imports missing cover as a warning, but rejects unknown fish and mismatched edit IDs', () => {
+  const partial=readRecipePackage(archive({image:'missing.png'}),['tilapia']);
+  assert.equal(partial.cover,null); assert.equal(partial.pictures.size,2); assert.match(partial.warnings.join(' '),/missing.png/);
   assert.throws(()=>readRecipePackage(archive(),['bangus']),/fish species/);
   assert.throws(()=>readRecipePackage(archive(),['tilapia'],'fried-tilapia'),/Open that recipe/);
 });
-test('rejects unsafe paths and inconsistent step arrays', () => {
+test('rejects unsafe paths but accepts incomplete step image lists', () => {
   assert.throws(()=>readRecipePackage(archive({},'',{'../unsafe.txt':strToU8('bad')}),['tilapia']),/unsafe/);
-  assert.throws(()=>readRecipePackage(archive({stepImages:['one.png']}),['tilapia']),/every cooking step/);
+  const result=readRecipePackage(archive({stepImages:['one.png']}),['tilapia']);
+  assert.deepEqual(result.steps,['one.png',null]); assert.match(result.warnings.join(' '),/Step 2/);
+});
+test('imports text-only recipe packages and skips empty pictures', () => {
+  const textOnly=zipSync({'recipe.json':strToU8(JSON.stringify(recipe))});
+  const result=readRecipePackage(textOnly,['tilapia']);
+  assert.equal(result.recipe.name,recipe.name); assert.equal(result.cover,null); assert.equal(result.pictures.size,0);
+  assert.deepEqual(result.steps,[null,null]); assert.equal(result.warnings.length,3);
+  const empty=readRecipePackage(archive({},'',{'one.png':new Uint8Array()}),['tilapia']);
+  assert.deepEqual(empty.steps,[null,'two.png']);
+});
+test('alerts on an empty ZIP, empty manifest or recipe without required content', () => {
+  assert.throws(()=>readRecipePackage(zipSync({}),['tilapia']),/ZIP is empty/);
+  assert.throws(()=>readRecipePackage(archive({},'',{'recipe.json':strToU8('   ')}),['tilapia']),/recipe.json is empty/);
+  assert.throws(()=>readRecipePackage(archive({steps:[],ingredients:[]}),['tilapia']),/Invalid recipe.json/);
 });
 test('accepts one same-stem image with a changed extension and reports it', () => {
   const result=readRecipePackage(archive({image:'cover.jpg'}),['tilapia']);
