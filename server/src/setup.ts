@@ -38,6 +38,10 @@ try {
         "INSERT INTO draft_catalog(id,body) VALUES(1,?) ON DUPLICATE KEY UPDATE id=id",
         [body],
       );
+      const draft = (await c.query('SELECT body FROM draft_catalog WHERE id=1 FOR UPDATE')).rows[0].body;
+      if (draft.diseases === undefined) {
+        await c.query('UPDATE draft_catalog SET body=? WHERE id=1', [{...draft, diseases: body.diseases ?? []}]);
+      }
       if (!(await c.query("SELECT id FROM catalogs LIMIT 1")).rowCount)
         await c.query("INSERT INTO catalogs(id,body,sha256) VALUES(?,?,?)", [
           randomUUID(),

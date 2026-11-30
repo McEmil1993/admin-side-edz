@@ -11,6 +11,173 @@
     }
   ],
   "paths": {
+    "/admin/diseases": {
+      "get": {
+        "summary": "Paginated draft fish disease references",
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Session required or expired"
+          },
+          "403": {
+            "description": "Role/origin denied"
+          },
+          "409": {
+            "description": "Conflict or missing release prerequisites"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "500": {
+            "description": "Server failure"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save fish disease content and image",
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disease"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Session required or expired"
+          },
+          "403": {
+            "description": "Role/origin denied"
+          },
+          "409": {
+            "description": "Conflict or missing release prerequisites"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "500": {
+            "description": "Server failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Disease"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/diseases/{id}": {
+      "patch": {
+        "summary": "Update fish disease by immutable ID",
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Disease"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "401": {
+            "description": "Session required or expired"
+          },
+          "403": {
+            "description": "Role/origin denied"
+          },
+          "409": {
+            "description": "Conflict or missing release prerequisites"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "500": {
+            "description": "Server failure"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Disease"
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/catalog/publish-current": {
       "post": {
         "summary": "Snapshot saved draft and publish it for manual app sync, retaining the active validated model",
@@ -2218,6 +2385,10 @@
                     {
                       "type": "string",
                       "enum": [
+                        "assets/client-backgrounds/client-disease-ich.png",
+                        "assets/client-backgrounds/client-disease-ulcer.png",
+                        "assets/client-backgrounds/client-disease-fungal.png",
+                        "assets/client-backgrounds/client-library-disease.png",
                         "assets/images/fish.svg",
                         "assets/images/dish.svg",
                         "assets/new-assets/fish/nile_tilapia_transparent.png",
@@ -2486,6 +2657,10 @@
                     {
                       "type": "string",
                       "enum": [
+                        "assets/client-backgrounds/client-disease-ich.png",
+                        "assets/client-backgrounds/client-disease-ulcer.png",
+                        "assets/client-backgrounds/client-disease-fungal.png",
+                        "assets/client-backgrounds/client-library-disease.png",
                         "assets/images/fish.svg",
                         "assets/images/dish.svg",
                         "assets/new-assets/fish/nile_tilapia_transparent.png",
@@ -2520,6 +2695,92 @@
                 "difficulty",
                 "ingredients",
                 "steps",
+                "source",
+                "image"
+              ]
+            }
+          },
+          "diseases": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "Parasitic",
+                    "Bacterial",
+                    "Fungal / water mold",
+                    "Viral"
+                  ]
+                },
+                "symptoms": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 6000
+                },
+                "cause": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 6000
+                },
+                "management": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 6000
+                },
+                "source": {
+                  "type": "string",
+                  "maxLength": 1000,
+                  "format": "uri"
+                },
+                "image": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "assets/client-backgrounds/client-disease-ich.png",
+                        "assets/client-backgrounds/client-disease-ulcer.png",
+                        "assets/client-backgrounds/client-disease-fungal.png",
+                        "assets/client-backgrounds/client-library-disease.png",
+                        "assets/images/fish.svg",
+                        "assets/images/dish.svg",
+                        "assets/new-assets/fish/nile_tilapia_transparent.png",
+                        "assets/new-assets/fish/bangus_milkfish_transparent.png",
+                        "assets/new-assets/fish/catfish_transparent.png",
+                        "assets/new-assets/fish/yellowfin_tuna_transparent.png",
+                        "assets/new-assets/fish/dalag.jpg",
+                        "assets/new-assets/fish/karpa.jpg",
+                        "assets/new-assets/hd/grilled-hd.png",
+                        "assets/new-assets/hd/fried-hd.png",
+                        "assets/new-assets/hd/soup-hd.png",
+                        "assets/new-assets/hd/stew-hd.png"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^media\\/[a-f0-9]{64}\\.jpg$"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "category",
+                "symptoms",
+                "cause",
+                "management",
                 "source",
                 "image"
               ]
@@ -2612,6 +2873,10 @@
               {
                 "type": "string",
                 "enum": [
+                  "assets/client-backgrounds/client-disease-ich.png",
+                  "assets/client-backgrounds/client-disease-ulcer.png",
+                  "assets/client-backgrounds/client-disease-fungal.png",
+                  "assets/client-backgrounds/client-library-disease.png",
                   "assets/images/fish.svg",
                   "assets/images/dish.svg",
                   "assets/new-assets/fish/nile_tilapia_transparent.png",
@@ -2800,6 +3065,89 @@
           "image"
         ]
       },
+      "Disease": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Parasitic",
+              "Bacterial",
+              "Fungal / water mold",
+              "Viral"
+            ]
+          },
+          "symptoms": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "cause": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "management": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 1000,
+            "format": "uri"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assets/client-backgrounds/client-disease-ich.png",
+                  "assets/client-backgrounds/client-disease-ulcer.png",
+                  "assets/client-backgrounds/client-disease-fungal.png",
+                  "assets/client-backgrounds/client-library-disease.png",
+                  "assets/images/fish.svg",
+                  "assets/images/dish.svg",
+                  "assets/new-assets/fish/nile_tilapia_transparent.png",
+                  "assets/new-assets/fish/bangus_milkfish_transparent.png",
+                  "assets/new-assets/fish/catfish_transparent.png",
+                  "assets/new-assets/fish/yellowfin_tuna_transparent.png",
+                  "assets/new-assets/fish/dalag.jpg",
+                  "assets/new-assets/fish/karpa.jpg",
+                  "assets/new-assets/hd/grilled-hd.png",
+                  "assets/new-assets/hd/fried-hd.png",
+                  "assets/new-assets/hd/soup-hd.png",
+                  "assets/new-assets/hd/stew-hd.png"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^media\\/[a-f0-9]{64}\\.jpg$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "symptoms",
+          "cause",
+          "management",
+          "source",
+          "image"
+        ]
+      },
       "Recipe": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -2878,6 +3226,10 @@
               {
                 "type": "string",
                 "enum": [
+                  "assets/client-backgrounds/client-disease-ich.png",
+                  "assets/client-backgrounds/client-disease-ulcer.png",
+                  "assets/client-backgrounds/client-disease-fungal.png",
+                  "assets/client-backgrounds/client-library-disease.png",
                   "assets/images/fish.svg",
                   "assets/images/dish.svg",
                   "assets/new-assets/fish/nile_tilapia_transparent.png",

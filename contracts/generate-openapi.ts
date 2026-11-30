@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   catalogSchema,
   fishSchema,
+  diseaseSchema,
   recipeSchema,
   modelSchema,
   credentialsSchema,
@@ -14,6 +15,7 @@ const schemas = Object.fromEntries(
   Object.entries({
     Catalog: catalogSchema,
     Fish: fishSchema,
+    Disease: diseaseSchema,
     Recipe: recipeSchema,
     ModelManifest: modelSchema,
     Credentials: credentialsSchema,
@@ -23,6 +25,9 @@ const schemas = Object.fromEntries(
 schemas.CatalogMediaUpload = z.toJSONSchema(z.object({imageBase64:z.string().min(4).max(2800000)}));
 type Route = [string, string, string, string?, string?];
 const routes: Route[] = [
+  ['get', '/admin/diseases', 'Paginated draft fish disease references'],
+  ['post', '/admin/diseases', 'Save fish disease content and image', 'Disease', 'Disease'],
+  ['patch', '/admin/diseases/{id}', 'Update fish disease by immutable ID', 'Disease', 'Disease'],
   ['post', '/admin/catalog/publish-current', 'Snapshot saved draft and publish it for manual app sync, retaining the active validated model'],
   ["post", "/admin/media", "Upload catalog JPEG/PNG/WebP; normalize up to 1600px, return immutable image reference", "CatalogMediaUpload"],
   ["get", "/media/bundled", "Shared allowlisted bundled asset; image query parameter"],

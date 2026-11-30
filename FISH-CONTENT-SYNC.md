@@ -1,5 +1,13 @@
 # Fish content administration and offline sync
 
+## Fish Diseases
+
+The admin sidebar now includes **Fish Diseases**. Add/edit a stable ID, name, category, symptoms, causes, treatment/management, HTTPS evidence source and shared/uploaded image. **Save & enable app sync** saves the record and publishes the catalog. **Save draft only** does not change mobile data. Existing draft catalogs without a diseases key receive the four bundled reference records during the normal seed/startup step; existing disease lists, including deliberately empty lists, are retained.
+
+The additive `diseases[]` field is stored in the same MariaDB/MySQL draft/published JSON and SQLite catalog as fish and recipes. Images use `catalog_media`, verified downloads and offline rendering. The image endpoint checks published disease references too. Open Library → Fish Diseases in the updated app after **Sync now**; an open disease page refreshes on catalog activation. Older server catalogs without `diseases` retain the app's legacy offline references. An explicit empty disease list displays no records.
+
+Deploy the matching admin/backend and rebuild/install the updated app once. Subsequent disease edits and photo uploads arrive through manual sync without another APK build. This feature does not turn the fish-species classifier into a disease diagnosis model.
+
 Image/field repair amendment: the public production snapshot observed as release #3 still contained only basic fish keys (no guidance, family, size or weight) and no media descriptors. The attached editor form included those fields, so connectivity alone was insufficient: the published payload lacked them. The updated editor checks `/health` for `catalogContentVersion: 2` before saving and compares the canonical saved response with the submitted record. It keeps the form open on an outdated backend or field loss.
 
 New snapshots convert allowlisted server raster assets to immutable SHA-addressed JPEG media as well as including uploaded images. This prevents an older APK's `assets/...` bytes from masking server image changes at the same path. Transparent input is composited on white. SVG placeholders remain bundled. Manual sync rechecks the published JSON and verifies cached images on every click, repairs changed/missing content even for an existing release ID, and replaces corrupted SQLite media rows with verified bytes. Unchanged successful checks retain the prior fallback.

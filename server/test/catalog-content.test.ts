@@ -26,6 +26,7 @@ test('shared contract preserves fish guidance, metadata and ordered recommendati
   fish.recipeRecommendations = catalog.recipes.filter((r: {fishIds: string[]}) => r.fishIds.includes(fish.id)).slice(0, 3).map((r: {id: string}) => r.id).reverse();
   const result = catalogSchema.parse(catalog);
   assert.deepEqual(result.fish[0].guidance, fish.guidance);
+  assert.deepEqual(result.diseases, catalog.diseases);
   assert.deepEqual(result.fish[0].recipeRecommendations, fish.recipeRecommendations);
   assert.equal(result.fish[0].family, fish.family);
   assert.deepEqual(result, catalogSchema.parse(JSON.parse(JSON.stringify(result))));

@@ -1,4 +1,5 @@
 "use client";
+import { DiseaseManager } from './disease-manager';
 import { FishContentEditor, emptyGuidance, type Guidance } from './fish-content-editor';
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -76,6 +77,7 @@ const tabs = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Fish catalog", icon: Fish },
   { name: "Recipes", icon: BookOpen },
+  { name: "Fish Diseases", icon: ShieldCheck },
   { name: "Models & releases", icon: Boxes },
   { name: "Users", icon: Users },
   { name: "Feedback", icon: MessageSquare },
@@ -107,6 +109,7 @@ const titleFor: Record<string, string> = {
   Overview: "A good catch starts here.",
   "Fish catalog": "Know your local catch.",
   Recipes: "From fresh fish to good food.",
+  "Fish Diseases": "Manage offline fish health references.",
   "Models & releases": "Better recognition, safely delivered.",
   Users: "Your Fish2Dish community.",
   Feedback: "Listen. Review. Improve.",
@@ -623,6 +626,7 @@ export default function Admin() {
               </div>
             </section>
           )}
+          {tab === 'Fish Diseases' && <DiseaseManager entries={catalog?.diseases ?? []} reload={load} />}
           {tab === "Models & releases" && (
             <>
               <div className="release-grid">

@@ -1,6 +1,10 @@
 import { z } from "zod";
 export const entityId = z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/);
 export const bundledImages = [
+  'assets/client-backgrounds/client-disease-ich.png',
+  'assets/client-backgrounds/client-disease-ulcer.png',
+  'assets/client-backgrounds/client-disease-fungal.png',
+  'assets/client-backgrounds/client-library-disease.png',
   "assets/images/fish.svg",
   "assets/images/dish.svg",
   "assets/new-assets/fish/nile_tilapia_transparent.png",
@@ -59,12 +63,15 @@ export const recipeSchema = z.object({
   image: imageReference,
   imageIsIllustrative: z.boolean().optional(),
 });
+export const diseaseSchema = z.object({id: entityId, name: short, category: z.enum(['Parasitic', 'Bacterial', 'Fungal / water mold', 'Viral']), symptoms: z.string().trim().min(1).max(6000), cause: z.string().trim().min(1).max(6000), management: z.string().trim().min(1).max(6000), source: z.url().max(1000).refine(value => value.startsWith('https://')), image: imageReference});
+export type Disease = z.infer<typeof diseaseSchema>;
 export const catalogSchema = z
   .object({
     schemaVersion: z.literal(1),
     contentRevision: z.number().int().nonnegative().optional(),
     fish: z.array(fishSchema).min(1),
     recipes: z.array(recipeSchema),
+    diseases: z.array(diseaseSchema).max(100).optional(),
     media: z.array(z.object({
       image: z.string().regex(/^media\/[a-f0-9]{64}\.jpg$/),
       sha256: z.string().regex(/^[a-f0-9]{64}$/),
@@ -76,7 +83,7 @@ export const catalogSchema = z
   .superRefine((c, ctx) => {
     if (c.media && (new Set(c.media.map(m=>m.image)).size !== c.media.length || c.media.reduce((sum,m)=>sum+m.bytes,0)>60*1024*1024))
       ctx.addIssue({code:'custom',message:'Duplicate media or catalog pictures exceed 60 MiB'});
-    for (const group of [c.fish, c.recipes])
+    for (const group of [c.fish, c.recipes, c.diseases ?? []])
       if (new Set(group.map((v) => v.id)).size !== group.length)
         ctx.addIssue({ code: "custom", message: "Duplicate IDs" });
     for (const r of c.recipes)

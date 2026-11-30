@@ -25,6 +25,7 @@ COPY --from=builder /workspace/admin-side/web/.next web/.next
 COPY admin-side/web/next.config.mjs web/next.config.mjs
 COPY admin-side/web/public web/public
 COPY app-side/assets/data/catalog.json /workspace/app-side/assets/data/catalog.json
+COPY app-side/assets/client-backgrounds /workspace/app-side/assets/client-backgrounds
 COPY app-side/assets/images /workspace/app-side/assets/images
 COPY app-side/assets/new-assets/fish /workspace/app-side/assets/new-assets/fish
 COPY app-side/assets/new-assets/hd /workspace/app-side/assets/new-assets/hd
