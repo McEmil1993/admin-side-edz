@@ -23,7 +23,7 @@ import {
   Search,
   WifiOff,
 } from "lucide-react";
-import { bundledImages } from "@fish2dish/contracts";
+import { bundledImages, fishSchema, recipeSchema } from "@fish2dish/contracts";
 import type {
   Catalog,
   Fish as FishRecord,
@@ -1015,10 +1015,14 @@ export default function Admin() {
             setBusy(true);
             setError("");
             try {
-              await api(
+              const health = await api<{catalogContentVersion?: number}>('/health');
+              if ((health.catalogContentVersion ?? 0) < 2) throw new Error('Backend is outdated: this API cannot retain all fish fields and images. Deploy the updated admin/backend together, then save this form again. Your form remains open.');
+              const saved = await api(
                 `/admin/${editor.kind === "fish" ? "fish" : "recipes"}`,
                 { method: "POST", body: JSON.stringify(item) },
               );
+              const schema = editor.kind === 'fish' ? fishSchema : recipeSchema;
+              if (JSON.stringify(schema.parse(saved)) !== JSON.stringify(schema.parse(item))) throw new Error('Backend did not retain every submitted field. Update the backend before publishing; your form remains open.');
               if (publishForSync) {
                 try { await api('/admin/catalog/publish-current', {method: 'POST', body: '{}'}); }
                 catch (error) { throw new Error(`Draft saved, but publication failed: ${(error as Error).message}`); }

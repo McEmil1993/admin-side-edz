@@ -3,8 +3,23 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { catalogSchema, fishSchema } from '@fish2dish/contracts';
 import { decodeJsonColumns } from '../src/db.js';
+import { freezeCatalogImages } from '../src/catalog-images.js';
 
 const bundled = JSON.parse(await readFile(new URL('../../../app-side/assets/data/catalog.json', import.meta.url), 'utf8'));
+test('publishing freezes changed bytes at the same bundled path and deduplicates reused images', async () => {
+  const first = catalogSchema.parse(structuredClone(bundled));
+  const second = catalogSchema.parse(structuredClone(bundled));
+  const loads: string[] = [];
+  const saved = new Map<string, Buffer>();
+  await freezeCatalogImages(first, async path => {loads.push(path); return Buffer.from(`first-image:${path}`);}, async (sha, bytes) => {saved.set(sha, bytes);});
+  assert.ok(first.fish.every(f => f.image.startsWith('media/')));
+  assert.equal(loads.length, new Set(loads).size);
+  assert.ok(saved.size > 0);
+  await freezeCatalogImages(second, async path => Buffer.from(`changed-image:${path}`), async () => {});
+  assert.notEqual(first.fish[0].image, second.fish[0].image);
+  assert.equal(bundled.fish[0].image.startsWith('assets/'), true);
+  assert.ok(first.recipes.filter(r => r.image === first.recipes[0].image).length > 1);
+});
 test('shared contract preserves fish guidance, metadata and ordered recommendations in release JSON', () => {
   const catalog = structuredClone(bundled);
   const fish = catalog.fish[0];

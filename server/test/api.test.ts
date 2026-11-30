@@ -370,7 +370,8 @@ test('catalog pictures stay private as drafts and publish with immutable downloa
   await request(app).post('/api/v1/admin/recipes').auth(adminToken,{type:'bearer'}).send({...recipe,image:`media/${'0'.repeat(64)}.jpg`}).expect(400);
   await request(app).post('/api/v1/admin/recipes').auth(adminToken,{type:'bearer'}).send(recipe).expect(200);
   const snapshot = (await request(app).post('/api/v1/admin/catalog/releases').auth(adminToken,{type:'bearer'}).send({}).expect(201)).body;
-  assert.deepEqual(snapshot.body.media,[uploaded]);
+  assert.deepEqual(snapshot.body.media.find((m: {image:string}) => m.image === uploaded.image), uploaded);
+  assert.ok(snapshot.body.fish.every((f: {image:string}) => f.image.startsWith('media/')));
   await request(app).get(uploaded.url).expect(404);
   await request(app).post(`/api/v1/admin/releases/${snapshot.id}/publish`).auth(adminToken,{type:'bearer'})
     .send({modelId:null}).expect(200);
@@ -378,7 +379,7 @@ test('catalog pictures stay private as drafts and publish with immutable downloa
   assert.equal(createHash('sha256').update(published.body).digest('hex'),uploaded.sha256);
   const released = (await request(app).get(`/api/v1/catalog/releases/${snapshot.id}`).expect(200)).body;
   assert.equal(released.recipes.find((r: {id:string})=>r.id===recipe.id).image,uploaded.image);
-  assert.deepEqual(released.media,[uploaded]);
+  assert.deepEqual(released.media,snapshot.body.media);
   const bundled = await request(app).get('/api/v1/media/bundled').query({image:'assets/new-assets/hd/grilled-hd.png'}).expect(200);
   assert.equal(bundled.headers['content-type'],'image/png');
   await request(app).get('/api/v1/media/bundled').query({image:'../../.env'}).expect(404);

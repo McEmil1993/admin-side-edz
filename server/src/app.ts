@@ -9,7 +9,7 @@ import multer from "multer";
 import argon2 from "argon2";
 import { z } from "zod";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
+import { mkdir, writeFile, unlink, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
@@ -26,6 +26,7 @@ import {
 } from "@fish2dish/contracts";
 import { transaction, type Database } from "./db.js";
 import { normalizeAvatar } from './avatar.js';
+import { freezeCatalogImages } from './catalog-images.js';
 
 type User = {
   id: string;
@@ -185,7 +186,7 @@ export function createApp(
   });
   app.get(`${base}/health`, async (_req, res) => {
     await db.query("SELECT 1");
-    res.json({ ok: true, schemaVersion: 1 });
+    res.json({ ok: true, schemaVersion: 1, catalogContentVersion: 2 });
   });
   app.post(`${base}/auth/register`, limit, async (req, res) => {
     const body = registrationSchema.parse(req.body);
@@ -371,7 +372,7 @@ export function createApp(
     const image = String(req.query.image || '');
     if (!(bundledImages as readonly string[]).includes(image))
       throw new ApiError(404, 'NOT_FOUND', 'Bundled media not found');
-    res.set('Cache-Control', 'public,max-age=3600');
+    res.set('Cache-Control', 'no-cache');
     res.sendFile(resolve(fileURLToPath(new URL('../../../app-side/', import.meta.url)), image));
   });
   app.get(`${base}/media/:name`, async (req: AuthRequest, res) => {
@@ -543,6 +544,9 @@ export function createApp(
       (await db.query("SELECT body FROM draft_catalog WHERE id=1")).rows[0]
         .body,
     );
+    await freezeCatalogImages(body,
+      async image => normalizeAvatar(await readFile(resolve(fileURLToPath(new URL('../../../app-side/', import.meta.url)), image)), root, 1600),
+      async (sha, bytes) => { await db.query("INSERT IGNORE INTO catalog_media(sha256,mime,body,bytes) VALUES(?,'image/jpeg',?,?)", [sha, bytes, bytes.length]); });
     const references = [...new Set([...body.fish,...body.recipes].map(item=>item.image).filter(image=>image.startsWith('media/')))];
     body.media = [];
     for (const image of references) {
